@@ -43,7 +43,7 @@ const AboutMe = ({ dark }) => {
         </p>
 
         <p data-aos="fade-left" data-aos-duration="1600" className="mt-4 text-lg md:text-xl leading-relaxed text-[var(--text-color)]">
-          Currently completing my <strong>BSc IT</strong>, I'm always exploring new technologies to deliver
+          I completed my <strong>graduation in BSc IT in 2025</strong>. I'm always exploring new technologies to deliver
           better, faster, and more impactful solutions. I'm open to <strong>freelance projects</strong>,
           collaborations, and full-time opportunities.
         </p>
@@ -51,8 +51,8 @@ const AboutMe = ({ dark }) => {
         {/* Quick stats row */}
         <div data-aos="fade-up" data-aos-duration="1800" className="mt-6 flex flex-wrap justify-center md:justify-start gap-6">
           {[
-            { label: 'Projects Shipped', value: '10+' },
-            { label: 'Technologies', value: '15+' },
+            { label: 'Projects Shipped', value: '5+' },
+            { label: 'Technologies', value: '10+' },
             { label: 'Award Won', value: '1' },
           ].map(({ label, value }) => (
             <div key={label} className="flex flex-col items-center md:items-start">
