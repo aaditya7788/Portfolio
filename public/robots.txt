@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://www.aaditya78.live/sitemap.xml
+Sitemap: https://www.aaditya78.dev/sitemap.xml
