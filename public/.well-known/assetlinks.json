@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.vyapaar.connect",
       "sha256_cert_fingerprints": [
-        "43:69:2B:3B:04:D6:39:E1:85:B2:0A:26:98:2F:86:5C:8E:E5:8B:6E:48:5E:16:D9:99:DF:C9:65:85:23:4F:AC"
+        "43:69:2B:3B:04:D6:39:E1:85:B2:0A:26:98:2F:86:5C:8E:E5:8B:6E:48:5E:16:D9:99:DF:C9:65:85:23:4F:AC",
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
       ]
     }
   }
