@@ -89,6 +89,66 @@ router.post('/', async (req, res) => {
     }
 });
 
+// ─── PUT /api/projects/:id ───────────────────────────────────────────────────
+router.put('/:id', upload.single('image'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { title, description, link, image } = req.body;
+
+        if (!title || !description || !link) {
+            return res.status(400).json({
+                success: false,
+                message: 'title, description, and link are required.',
+            });
+        }
+
+        // If a new image is uploaded, upload it first
+        let newImageUrl = image;
+        if (req.file) {
+            const { originalname, mimetype, buffer } = req.file;
+            const timestamp = Date.now();
+            const safeName = originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const filePath = `${timestamp}_${safeName}`;
+
+            const { error: uploadError } = await supabaseAdmin.storage
+                .from('project-images')
+                .upload(filePath, buffer, { contentType: mimetype, upsert: false });
+
+            if (uploadError) throw uploadError;
+
+            const { data: urlData } = supabaseAdmin.storage
+                .from('project-images')
+                .getPublicUrl(filePath);
+
+            newImageUrl = urlData.publicUrl;
+
+            // Delete old image if it exists and is from Supabase Storage
+            if (image) {
+                try {
+                    const url = new URL(image);
+                    const parts = url.pathname.split('/project-images/');
+                    if (parts.length === 2) {
+                        await supabaseAdmin.storage.from('project-images').remove([parts[1]]);
+                    }
+                } catch (_) { /* not a Supabase Storage URL */ }
+            }
+        }
+
+        // Update the project
+        const { data, error } = await supabaseAdmin
+            .from('projects')
+            .update({ title, description, link, image: newImageUrl || null })
+            .eq('id', id)
+            .select();
+
+        if (error) throw error;
+        res.json({ success: true, project: data[0] });
+    } catch (err) {
+        console.error('Error updating project:', err.message);
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 // ─── DELETE /api/projects/:id ─────────────────────────────────────────────────
 router.delete('/:id', async (req, res) => {
     try {

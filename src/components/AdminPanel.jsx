@@ -47,8 +47,7 @@ export default function AdminPanel({ dark, onClose }) {
     const [imagePreview, setImagePreview] = useState('');
     const [projectStatus, setProjectStatus] = useState(STATUS.IDLE);
     const [projectMessage, setProjectMessage] = useState('');
-    const [dragging, setDragging] = useState(false);
-    const fileInputRef = useRef(null);
+    const [dragging, setDragging] = useState(false);    const [editingId, setEditingId] = useState(null);    const fileInputRef = useRef(null);
 
     // ── resume ────────────────────────────────────────────────────────────────
     const [resumeFile, setResumeFile] = useState(null);
@@ -123,6 +122,12 @@ export default function AdminPanel({ dark, onClose }) {
         try {
             let imageUrl = '';
 
+            // If editing and no new image, keep the existing one
+            if (editingId && !imageFile) {
+                const existingProject = projects.find(p => p.id === editingId);
+                imageUrl = existingProject?.image || '';
+            }
+
             if (imageFile) {
                 setProjectStatus(STATUS.UPLOADING_IMAGE);
                 setProjectMessage('Uploading image to Supabase Storage…');
@@ -135,9 +140,13 @@ export default function AdminPanel({ dark, onClose }) {
             }
 
             setProjectStatus(STATUS.SAVING);
-            setProjectMessage('Saving project…');
-            const saveRes = await fetch(`${API_URL}/api/projects`, {
-                method: 'POST',
+            setProjectMessage(editingId ? 'Updating project…' : 'Saving project…');
+            
+            const method = editingId ? 'PUT' : 'POST';
+            const url = editingId ? `${API_URL}/api/projects/${editingId}` : `${API_URL}/api/projects`;
+            
+            const saveRes = await fetch(url, {
+                method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ title, description, link, image: imageUrl }),
             });
@@ -145,16 +154,35 @@ export default function AdminPanel({ dark, onClose }) {
             if (!saveJson.success) throw new Error(saveJson.message || 'Save failed.');
 
             setProjectStatus(STATUS.SUCCESS);
-            setProjectMessage('Project added! 🎉');
+            setProjectMessage(editingId ? 'Project updated! 🎉' : 'Project added! 🎉');
             setForm({ title: '', description: '', link: '' });
             setImageFile(null);
             setImagePreview('');
+            setEditingId(null);
             fetchProjects();
             setTimeout(() => setProjectStatus(STATUS.IDLE), 3000);
         } catch (err) {
             setProjectStatus(STATUS.ERROR);
             setProjectMessage(err.message || 'Something went wrong.');
         }
+    };
+
+    // ── Edit project ──────────────────────────────────────────────────────────
+    const handleEditProject = (project) => {
+        setForm({ title: project.title, description: project.description, link: project.link });
+        setImagePreview(project.image || '');
+        setEditingId(project.id);
+        setImageFile(null);
+        setProjectStatus(STATUS.IDLE);
+    };
+
+    // ── Cancel edit ───────────────────────────────────────────────────────────
+    const handleCancelEdit = () => {
+        setEditingId(null);
+        setForm({ title: '', description: '', link: '' });
+        setImageFile(null);
+        setImagePreview('');
+        setProjectStatus(STATUS.IDLE);
     };
 
     // ── Delete project ────────────────────────────────────────────────────────
@@ -270,7 +298,7 @@ export default function AdminPanel({ dark, onClose }) {
                             {/* Add form */}
                             <section>
                                 <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                                    <span className="text-[var(--main-color)]">+</span> Add New Project
+                                    <span className="text-[var(--main-color)]">{editingId ? '✎' : '+'}</span> {editingId ? 'Edit Project' : 'Add New Project'}
                                 </h3>
                                 <form onSubmit={handleAddProject} className="space-y-4">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -325,10 +353,18 @@ export default function AdminPanel({ dark, onClose }) {
                                     </div>
 
                                     <StatusBanner status={projectStatus} message={projectMessage} />
-                                    <button type="submit" disabled={projectBusy}
-                                        className="w-full py-3 rounded-xl bg-[var(--main-color)] text-white font-semibold hover:opacity-90 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
-                                        {projectBusy ? 'Working…' : 'Add Project'}
-                                    </button>
+                                    <div className="flex gap-3">
+                                        <button type="submit" disabled={projectBusy}
+                                            className="flex-1 py-3 rounded-xl bg-[var(--main-color)] text-white font-semibold hover:opacity-90 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                            {projectBusy ? 'Working…' : editingId ? 'Update Project' : 'Add Project'}
+                                        </button>
+                                        {editingId && (
+                                            <button type="button" onClick={handleCancelEdit}
+                                                className="px-6 py-3 rounded-xl border border-gray-400 text-gray-400 hover:border-gray-300 hover:text-gray-300 font-semibold transition">
+                                                Cancel
+                                            </button>
+                                        )}
+                                    </div>
                                 </form>
                             </section>
 
@@ -367,6 +403,8 @@ export default function AdminPanel({ dark, onClose }) {
                                                 <div className="flex gap-2 shrink-0">
                                                     <a href={p.link} target="_blank" rel="noopener noreferrer"
                                                         className="text-xs px-3 py-1.5 rounded-lg border border-[var(--main-color)] text-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-white transition">View</a>
+                                                    <button onClick={() => handleEditProject(p)}
+                                                        className="text-xs px-3 py-1.5 rounded-lg border border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white transition">Edit</button>
                                                     <button onClick={() => handleDelete(p.id)}
                                                         className="text-xs px-3 py-1.5 rounded-lg border border-red-400 text-red-400 hover:bg-red-400 hover:text-white transition">Delete</button>
                                                 </div>
