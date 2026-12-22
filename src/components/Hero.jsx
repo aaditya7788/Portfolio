@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react';
-import 'boxicons/css/boxicons.min.css';
 import Circle_Animation from './utils/Circle_Animation';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 const Hero = ({ dark }) => {
     const [resumeUrl, setResumeUrl] = useState(null);
@@ -11,10 +8,10 @@ const Hero = ({ dark }) => {
     useEffect(() => {
         (async () => {
             try {
-                const res = await fetch(`${API_URL}/api/resume`);
+                const res = await fetch('/api/resume');
                 const json = await res.json();
                 if (json.success && json.url) setResumeUrl(json.url);
-            } catch (_) {
+            } catch {
                 // Fallback: keep null — button will link to local file
             }
         })();

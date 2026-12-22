@@ -1,5 +1,4 @@
 
-import 'boxicons/css/boxicons.min.css';
 import { useState, useEffect } from 'react';
 const Header = ({ dark, setdark }) => {
 

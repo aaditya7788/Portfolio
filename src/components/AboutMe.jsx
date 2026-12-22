@@ -1,6 +1,6 @@
 import React from 'react';
 
-const AboutMe = ({ dark }) => {
+const AboutMe = () => {
   return (
     <section
       id="about"

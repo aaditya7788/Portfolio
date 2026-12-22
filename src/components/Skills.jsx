@@ -14,7 +14,7 @@ const skills = [
 
 ];
 
-const Skills = ({ dark }) => {
+const Skills = () => {
 
 
   return (

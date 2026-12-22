@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import 'boxicons/css/boxicons.min.css';
-
 const Footer = () => {
   const [year, setYear] = useState(new Date().getFullYear());
 

@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
-
 const STATUS = {
     IDLE: 'idle',
     UPLOADING_IMAGE: 'uploading_image',
@@ -70,29 +67,50 @@ export default function AdminPanel({ dark, onClose }) {
     const fetchProjects = async () => {
         setLoadingProjects(true);
         try {
-            const res = await fetch(`${API_URL}/api/projects`);
+            const res = await fetch('/api/projects');
             const json = await res.json();
-            if (json.success) setProjects(json.projects);
-        } catch (_) { }
+            if (!res.ok || !json.success) {
+                throw new Error(json.message || 'Could not load projects.');
+            }
+            setProjects(json.projects);
+        } catch (error) {
+            setProjectStatus(STATUS.ERROR);
+            setProjectMessage(error.message || 'Could not load projects.');
+        }
         setLoadingProjects(false);
     };
 
     const fetchResumeUrl = async () => {
         try {
-            const res = await fetch(`${API_URL}/api/resume`);
+            const res = await fetch('/api/resume');
             const json = await res.json();
-            if (json.success) setCurrentResumeUrl(json.url);
-        } catch (_) { }
+            if (!res.ok || !json.success) {
+                throw new Error(json.message || 'Could not load the current resume.');
+            }
+            setCurrentResumeUrl(json.url);
+        } catch (error) {
+            setResumeStatus(STATUS.ERROR);
+            setResumeMessage(error.message || 'Could not load the current resume.');
+        }
     };
 
     // ── Auth ──────────────────────────────────────────────────────────────────
-    const handleAuth = (e) => {
+    const handleAuth = async (e) => {
         e.preventDefault();
-        if (passwordInput === ADMIN_PASSWORD) {
+        try {
+            const response = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: passwordInput }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to authenticate.');
+            }
             setAuthed(true);
             setAuthError('');
-        } else {
-            setAuthError('Incorrect password.');
+        } catch (error) {
+            setAuthError(error.message || 'Unable to authenticate.');
         }
     };
 
@@ -133,7 +151,7 @@ export default function AdminPanel({ dark, onClose }) {
                 setProjectMessage('Uploading image to Supabase Storage…');
                 const fd = new FormData();
                 fd.append('image', imageFile);
-                const upRes = await fetch(`${API_URL}/api/projects/upload`, { method: 'POST', body: fd });
+                const upRes = await fetch('/api/projects/upload', { method: 'POST', body: fd });
                 const upJson = await upRes.json();
                 if (!upJson.success) throw new Error(upJson.message || 'Image upload failed.');
                 imageUrl = upJson.url;
@@ -143,7 +161,7 @@ export default function AdminPanel({ dark, onClose }) {
             setProjectMessage(editingId ? 'Updating project…' : 'Saving project…');
             
             const method = editingId ? 'PUT' : 'POST';
-            const url = editingId ? `${API_URL}/api/projects/${editingId}` : `${API_URL}/api/projects`;
+            const url = editingId ? `/api/projects/${editingId}` : '/api/projects';
             
             const saveRes = await fetch(url, {
                 method,
@@ -189,7 +207,7 @@ export default function AdminPanel({ dark, onClose }) {
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this project? Its image will also be removed from storage.')) return;
         try {
-            const res = await fetch(`${API_URL}/api/projects/${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
             const json = await res.json();
             if (!json.success) throw new Error(json.message);
             fetchProjects();
@@ -213,7 +231,7 @@ export default function AdminPanel({ dark, onClose }) {
 
             const fd = new FormData();
             fd.append('resume', resumeFile);
-            const res = await fetch(`${API_URL}/api/resume/upload`, { method: 'POST', body: fd });
+            const res = await fetch('/api/resume/upload', { method: 'POST', body: fd });
             const json = await res.json();
             if (!json.success) throw new Error(json.message || 'Upload failed.');
 

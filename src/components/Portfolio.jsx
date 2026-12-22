@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 const PROJECTS_PER_PAGE = 4;
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
 // Fallback projects shown while loading or if API fails
 const FALLBACK_PROJECTS = [
   {
@@ -42,7 +40,7 @@ const Portfolio = ({ dark }) => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/projects`);
+        const res = await fetch('/api/projects');
         const json = await res.json();
         if (json.success && json.projects.length > 0) {
           setProjects(json.projects);

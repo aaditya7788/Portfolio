@@ -1,6 +1,6 @@
-import './App.css'
+'use client';
+
 import AOS from 'aos';
-import 'aos/dist/aos.css';
 import { useState, useEffect } from 'react'
 import AboutMe from './components/AboutMe'
 import Header from './components/Header'
@@ -35,9 +35,9 @@ function App() {
       {/* ✅ Semantic <main> landmark — helps crawlers & screen readers */}
       <main id="main-content" className="overflow-hidden px-4 md:px-28">
         <Hero dark={dark} setdark={setdark} />
-        <AboutMe dark={dark} />
+        <AboutMe />
         <Portfolio dark={dark} />
-        <Skills dark={dark} />
+        <Skills />
         <Contact dark={dark} />
         <Footer />
       </main>
