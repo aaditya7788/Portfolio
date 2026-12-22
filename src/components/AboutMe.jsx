@@ -12,7 +12,9 @@ const AboutMe = () => {
         <img
           data-aos="zoom-in"
           data-aos-duration="500"
-          src="profile2.png"
+          src="/about-me.webp"
+          width="720"
+          height="720"
           alt="Aaditya Sahani – Full-Stack Developer"
           className="w-full h-auto object-cover"
         />
